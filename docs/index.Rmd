@@ -1,0 +1,1193 @@
+---
+title: "VISUALIZAÇÃO DE DADOS COM R"
+subtitle: "Documentos Dinâmicos - Relatórios e Apresentações"
+author: "**Autor**: Victor Valerio"
+lang: pt-BR
+date: "**Última Atualização**: `r format(Sys.Date(), '%d/%m/%Y')`"
+output:
+  rmdformats::robobook:
+    highlight: kate
+    number_sections: true
+---
+
+
+
+
+# SOBRE A APOSTILA
+
+
+
+
+Esta apostila tem como objetivo apresentar os fundamentos da visualização de dados, integrando princípios de design e técnicas de construção de gráficos por meio da linguagem de programação R. O material constitui uma continuidade dos conteúdos apresentados em sala de aula, especialmente aqueles relacionados à introdução à linguagem R e à construção e organização de gráficos utilizando o pacote ggplot2. Dessa forma, parte-se dos conhecimentos previamente adquiridos para avançar na compreensão dos aspectos relacionados ao design, à apresentação e à comunicação visual dos dados.
+
+Inicialmente, abordaremos a criação e a configuração de relatórios dinâmicos utilizando o R Markdown, uma vez que esses documentos constituirão o ambiente de apresentação e disponibilização das visualizações aos clientes e demais usuários finais. A proposta é que, antes de discutir a construção e o aprimoramento dos gráficos, o estudante compreenda a estrutura na qual essas visualizações serão inseridas, organizadas e compartilhadas. Dessa forma, o percurso de aprendizagem terá início com a preparação do ambiente de comunicação dos resultados, avançando, posteriormente, para os fundamentos da visualização de dados, os princípios de design e suas aplicações práticas em R, aprofundando os conhecimentos sobre o pacote ggplot2 e explorando suas possibilidades para a construção de visualizações mais claras, eficientes e adequadas aos objetivos de comunicação.
+
+
+
+
+# INTRODUÇÃO
+
+
+
+
+O **R Markdown** é uma ferramenta que permite integrar textos, códigos computacionais, resultados de análises, tabelas e visualizações em um único ambiente. Sua principal característica é a possibilidade de produzir **documentos dinâmicos e reprodutíveis**, nos quais os resultados apresentados podem ser atualizados automaticamente a partir da execução dos códigos. Dessa forma, alterações nas bases de dados ou nos procedimentos de análise podem ser incorporadas ao documento mediante uma nova renderização, sem a necessidade de atualizar manualmente os resultados, as tabelas e os gráficos.
+
+Os documentos são escritos em arquivos com extensão `.Rmd`, utilizando a linguagem Markdown para a formatação textual e blocos de código, denominados *chunks*, para a execução de comandos computacionais. Esses arquivos podem ser convertidos em diferentes formatos, como HTML, PDF e Word. Particularmente, o formato HTML permite tanto a elaboração de **apresentações estruturadas em slides** quanto a construção de **documentos textuais**, como relatórios técnicos, materiais didáticos e documentos analíticos.
+
+A utilização do formato HTML é especialmente interessante no contexto da comunicação de resultados, pois possibilita a publicação e a disponibilização de documentos em ambientes *web*. Uma vez estabelecido um endereço eletrônico para acesso ao material, torna-se possível disponibilizar versões atualizadas de uma apresentação ou de um relatório sem a necessidade de encaminhar novos arquivos aos usuários a cada alteração. Assim, o cliente pode acessar a versão mais recente do documento por meio de um mesmo endereço eletrônico, desde que o responsável pela análise realize sua renderização e publicação. Essa abordagem, quando associada a ferramentas de **controle de versões**, como o Git, também facilita o gerenciamento do histórico de alterações, a manutenção dos documentos e a rastreabilidade dos procedimentos analíticos.
+
+Outra característica relevante do R Markdown é a possibilidade de **integrar diferentes linguagens de programação em um mesmo documento**. Embora tenha sido desenvolvido no ecossistema da linguagem R, o R Markdown permite a execução de códigos em outras linguagens, como Python, Julia e SQL, por meio dos mecanismos de execução (*engines*) disponibilizados pelo pacote `knitr` e de ferramentas complementares, como o pacote `reticulate`, que possibilita a integração entre R e Python.
+
+Essa flexibilidade permite organizar diferentes etapas de um processo analítico em um único ambiente computacional. Por exemplo, o estudante pode utilizar um *chunk* para importar dados armazenados em arquivos Excel ou CSV, ou realizar consultas a bancos de dados por meio da linguagem SQL; utilizar Python para manipular dados e desenvolver modelos estatísticos ou de aprendizado de máquina; empregar Julia para resolver problemas de otimização; e, posteriormente, utilizar R para construir visualizações de dados com qualidade profissional. Dessa maneira, o R Markdown pode funcionar como um **ambiente integrador de diferentes tecnologias**, permitindo aproveitar as potencialidades de cada linguagem de programação ao longo de um mesmo fluxo de trabalho.
+
+Nesta apostila, entretanto, restringiremos nossas aplicações à linguagem R, utilizando o R Markdown para desenvolver um material didático em HTML que combine explicações conceituais, exemplos de programação e visualizações de dados produzidas diretamente no R. O objetivo é explorar a integração entre os procedimentos computacionais e a comunicação visual dos resultados, com ênfase na construção e no aprimoramento de gráficos utilizando o pacote `ggplot2`.
+
+
+
+
+# PACOTES
+
+
+
+
+## Instalação dos Pacotes Necessários
+
+
+
+
+Antes de criar um documento R Markdown, é necessário preparar o ambiente de desenvolvimento. Para isso, continuaremos utilizando o **RStudio**, mantendo o mesmo ambiente computacional empregado ao longo de toda a disciplina. Além dos recursos de programação em R já explorados em sala de aula, o RStudio oferece ferramentas específicas para a criação, edição, execução e renderização de documentos `.Rmd`, facilitando a integração entre códigos computacionais, textos e resultados de análises.
+
+O funcionamento do R Markdown depende principalmente de dois pacotes: `rmarkdown` e `knitr`. O primeiro é responsável por coordenar o processo de **renderização**, isto é, a conversão do arquivo `.Rmd` para o formato de saída desejado. O segundo é responsável pela execução dos blocos de código incorporados ao documento e pela organização de seus resultados, permitindo integrar tabelas, gráficos e demais saídas computacionais ao conteúdo textual.
+
+De maneira complementar, instalaremos também o pacote `reticulate`, que permite a integração entre as linguagens R e Python em um mesmo ambiente computacional. Embora nesta apostila nossas aplicações estejam restritas à linguagem R, a instalação desse pacote tem como objetivo preparar o ambiente para desenvolvimentos futuros, nos quais diferentes linguagens de programação poderão ser utilizadas de maneira integrada em documentos R Markdown.
+
+Para instalar esses pacotes, execute o seguinte comando no Console do RStudio:
+
+```{r instalacao_pacotes, eval=FALSE}
+install.packages(c("rmarkdown", "knitr", "reticulate"))
+```
+
+>**Lembrete:** conforme explicado em sala de aula, a instalação dos pacotes precisa ser realizada apenas uma única vez no ambiente computacional. Após a instalação, os pacotes permanecem disponíveis para utilização em diferentes projetos e sessões do R, não sendo necessário reinstalá-los a cada utilização.
+
+
+
+
+## Instalação de Pacotes Suplementares
+
+
+
+
+O pacote `rmdformats` disponibiliza modelos de documentos HTML com diferentes estilos visuais, estruturas de navegação e recursos de formatação. Para instalá-lo, execute no Console:
+
+```{r instalar_rmdformats, eval=FALSE}
+install.packages("rmdformats")
+```
+
+| TEMPLATE | CARACTERÍSTICAS |
+|---|---|
+| [downcute](https://juba.github.io/rmdformats/articles/examples/downcute.html) | Navegação lateral e organização por seções. |
+| [robobook](https://juba.github.io/rmdformats/articles/examples/robobook.html) | Estrutura semelhante à de um livro digital. |
+| [material](https://juba.github.io/rmdformats/articles/examples/material.html) | Apresentação baseada no Material Design. |
+| [readthedown](https://juba.github.io/rmdformats/articles/examples/readthedown.html) | Organização inspirada em documentação técnica. |
+| [html_clean](https://juba.github.io/rmdformats/articles/examples/html_clean.html) | Layout simples, com ênfase na legibilidade. |
+| [html_docco](https://juba.github.io/rmdformats/articles/examples/html_docco.html) | Apresentação voltada à documentação de códigos. |
+
+A escolha do template influencia a aparência e a navegação do documento, mas não modifica os fundamentos da linguagem R Markdown. Nesta apostila, adotaremos o modelo `robobook`.
+
+Além da elaboração de relatórios e documentos textuais em HTML, o R Markdown também permite a criação de apresentações estruturadas em slides. Para essa finalidade, destaca-se o pacote `xaringan`, que disponibiliza recursos para a construção de apresentações em HTML, permitindo integrar textos, imagens, tabelas, códigos computacionais e visualizações de dados, além de possibilitar a personalização dos elementos visuais e da estrutura dos slides.
+
+Para instalar o pacote `xaringan`, execute o seguinte comando no Console do RStudio:
+
+```{r instalar_xaringan, eval=FALSE}
+install.packages("xaringan")
+```
+
+Um exemplo de apresentação desenvolvida com esse pacote, bem como informações sobre seus principais recursos, pode ser acessado por meio do seguinte link: [Apresentação xaringan](https://slides.yihui.org/xaringan/).
+
+Embora nesta apostila nosso foco seja a elaboração de documentos em formato de relatório HTML, a instalação do pacote `xaringan` tem como objetivo preparar o ambiente computacional para aplicações futuras, nas quais os resultados das análises e as visualizações de dados poderão ser comunicados por meio de apresentações em slides.
+
+Dessa forma, os pacotes `rmdformats` e `xaringan` constituem ferramentas complementares para a comunicação de resultados. Enquanto o primeiro disponibiliza diferentes modelos para a elaboração de relatórios e documentos textuais em HTML, o segundo é direcionado à construção de apresentações em slides. A escolha entre essas possibilidades dependerá dos objetivos de comunicação, das características do público-alvo e do contexto em que os resultados serão apresentados.
+
+
+
+
+# MARKDOWN
+
+
+
+
+Markdown é uma **linguagem de marcação leve** (*lightweight markup language*), desenvolvida com o objetivo de simplificar a escrita e a formatação de documentos textuais. Diferentemente dos editores de texto convencionais, nos quais a formatação é realizada por meio de menus e ferramentas gráficas, a linguagem Markdown utiliza uma sintaxe simples, baseada em caracteres especiais, para definir elementos como títulos, subtítulos, negrito, itálico, listas, tabelas, hiperlinks e imagens. Uma de suas principais características é a facilidade de leitura e escrita, permitindo que o autor se concentre na elaboração e na organização do conteúdo, sem a necessidade de utilizar comandos complexos de formatação.
+
+No contexto do R Markdown, a linguagem Markdown é utilizada para estruturar e formatar o conteúdo textual dos documentos, enquanto os blocos de código (*chunks*) permitem incorporar procedimentos computacionais e seus respectivos resultados. Durante o processo de renderização, as instruções de formatação escritas em Markdown são interpretadas e convertidas para o formato de saída especificado, como HTML, PDF ou Word. Dessa maneira, a linguagem Markdown possibilita a organização de documentos de forma padronizada, flexível e eficiente, sendo particularmente útil na elaboração de relatórios técnicos, apresentações, materiais didáticos e documentos científicos que integram textos, tabelas e visualizações de dados.
+
+Nos próximos tópicos, abordaremos os principais elementos da sintaxe Markdown, aprendendo a definir e formatar títulos, subtítulos, textos em negrito e itálico, listas, tabelas, hiperlinks e imagens. Para cada um desses elementos, serão apresentados exemplos práticos de sua utilização, demonstrando tanto a sintaxe necessária para sua implementação quanto o resultado obtido após a renderização do documento. O objetivo é proporcionar ao estudante os conhecimentos necessários para estruturar e organizar o conteúdo textual de seus próprios documentos R Markdown.
+
+Antes de iniciarmos a apresentação da sintaxe Markdown, aprenderemos a criar e abrir um documento R Markdown, identificado pela extensão `.Rmd`, utilizando o RStudio. Essa etapa permitirá que o estudante acompanhe os exemplos apresentados nos próximos tópicos de maneira prática, experimentando os diferentes comandos de formatação e verificando seus respectivos resultados após a renderização do documento. Dessa forma, o aprendizado da linguagem Markdown ocorrerá de maneira simultaneamente teórica e prática, favorecendo a compreensão e a aplicação dos elementos de formatação textual.
+
+## Criando um Documento a Partir de um Template
+
+No RStudio, acesse **File → New File → R Markdown**, conforme apresentado na figura abaixo.
+
+```{r imagem_abrir, echo=FALSE, out.width="100%", fig.cap="Criação de um documento R Markdown no RStudio."}
+knitr::include_graphics("abrir_markdown.png")
+```
+
+Após selecionar a opção **R Markdown**, será aberta uma janela que permite escolher o tipo de documento a ser criado. Como nesta apostila nosso foco será a elaboração de documentos em formato de relatório HTML, utilizando modelos predefinidos (*templates*), selecionaremos a opção **From Template**. Essa opção permite acessar os diferentes modelos disponibilizados pelos pacotes instalados no ambiente R. O mesmo procedimento pode ser utilizado para a criação de apresentações em slides, como aquelas desenvolvidas a partir dos modelos disponibilizados pelo pacote `xaringan`, desde que este esteja previamente instalado.
+
+Na lista de modelos disponíveis, localize e selecione uma opção de template associada ao pacote `rmdformats`, conforme apresentado na figura abaixo. Em seguida, confirme a criação do documento.
+
+```{r imagem_templates, echo=FALSE, out.width="60%", fig.cap="Seleção dos templates disponíveis no pacote rmdformats."}
+knitr::include_graphics("templates_rmdformats.png")
+```
+
+O documento poderá ser salvo como `index.Rmd` dentro da pasta do projeto. Esse nome é conveniente quando o HTML será utilizado como página principal de um material disponibilizado na internet.
+
+
+
+
+## Principais Elementos da Linguagem R Markdown
+
+
+
+
+Um documento R Markdown combina três componentes fundamentais: 
+
+- **Cabeçalho YAML**: Define metadados e opções de apresentação;
+
+- **Linguagem Markdown**: Permite organizar e formatar textos;
+
+- **Chunks**: Possibilita executar comandos e incorporar resultados (tabelas, gráficos).
+
+
+
+
+### Configuração do cabeçalho YAML
+
+
+
+
+O cabeçalho YAML está localizado no início do arquivo `.Rmd` e é delimitado por três hífens (`---`) em sua abertura e em seu encerramento. Ele contém os metadados do documento, como título, subtítulo, autoria e data, além das opções que controlam o processo de renderização, a aparência e a estrutura de navegação do documento.
+
+A seguir, apresentamos a configuração do cabeçalho YAML utilizada na elaboração desta apostila. Observe que cada elemento possui uma finalidade específica, seja na identificação do documento, na definição do formato de saída ou na personalização de sua apresentação visual.
+
+Antes de prosseguir com a explicação de cada um desses elementos, procure identificar, na própria página desta apostila, como as configurações apresentadas no código abaixo se refletem no documento renderizado. Observe, por exemplo, o título, o subtítulo, a identificação do autor, a data de atualização e a organização visual da página. Nem todas as configurações possuem uma representação visual diretamente identificável, pois algumas estão relacionadas ao funcionamento e ao processo de renderização do documento.
+
+É importante destacar que as configurações do cabeçalho YAML podem variar de acordo com o formato de saída e o *template* selecionado. Embora determinados elementos, como título, autoria e data, sejam comuns a diferentes modelos, outros são específicos de cada *template*. Dessa forma, a alteração do modelo utilizado na elaboração do documento pode exigir a adequação de algumas configurações do cabeçalho YAML.
+
+```yaml
+---
+title: "VISUALIZAÇÃO DE DADOS COM R"
+subtitle: "Documentos Dinâmicos - Relatórios e Apresentações"
+author: "**Autor**: Victor Valerio"
+lang: pt-BR
+date: "**Última Atualização**: 27/11/2026"
+output:
+  rmdformats::robobook:
+    highlight: kate
+---
+```
+O campo `title` define o título principal, `subtitle` registra o subtítulo e `author` identifica os responsáveis pela elaboração do material. Para registrar múltiplos autores, podemos utilizar uma sequência YAML:
+
+```yaml
+author:
+  - "Primeiro autor — Instituição A"
+  - "Segundo autor — Instituição B"
+```
+
+Por sua vez, o campo `lang` identifica o idioma do documento. A configuração `pt-BR` indica que o conteúdo está escrito em português brasileiro, auxiliando na identificação do idioma pelos navegadores e na localização dos elementos do documento que oferecem suporte a esse recurso, conforme especificado abaixo:
+
+```yaml
+lang: pt-BR
+```
+
+Observe que, diferentemente dos campos de identificação apresentados anteriormente (`title`, `subtitle` e `author`), o valor atribuído ao campo `lang` foi apresentado sem aspas. Isso ocorre porque a sintaxe YAML permite a definição de valores textuais simples sem a necessidade de delimitá-los por aspas. Entretanto, a utilização de aspas nesse campo também é válida.
+
+O campo `date` permite definir a data de publicação ou de atualização do documento. Essa informação pode ser inserida de maneira estática, por meio de uma data fixa, ou de maneira dinâmica, utilizando uma expressão em linguagem R.
+
+Para definir uma data fixa, basta inserir a informação desejada entre aspas, conforme apresentado a seguir:
+
+```yaml
+date: "27/11/2026"
+```
+
+Nesse caso, a data permanecerá inalterada a cada renderização do documento, sendo necessário modificá-la manualmente sempre que desejarmos atualizar essa informação.
+
+Uma alternativa consiste em utilizar uma expressão R em linha (*inline R code*), permitindo que a data seja atualizada automaticamente a cada renderização do documento. Para isso, o comando deve ser delimitado por crases e iniciado pela letra `r`, seguida de um espaço. Essa estrutura indica que o conteúdo deverá ser interpretado e executado como um comando da linguagem R, de maneira semelhante à execução de um comando no Console do RStudio.
+
+```yaml
+date: "`r "\u0060"`r Sys.Date()`"
+```
+
+No exemplo acima, utilizamos a função `Sys.Date()`, pertencente ao pacote `base` da linguagem R, que retorna a data corrente do sistema computacional. Por padrão, essa data é apresentada no formato internacional ISO 8601, cuja estrutura corresponde a ano-mês-dia (`AAAA-MM-DD`).
+
+Para adequar a apresentação da data ao padrão brasileiro, utilizamos a função `format()`, também pertencente ao pacote `base`. Essa função permite modificar a forma de apresentação da data retornada pela função `Sys.Date()`, conforme demonstrado a seguir:
+
+```yaml
+date: "`r "\u0060"`r format(Sys.Date(), '%d/%m/%Y')`"
+```
+
+Observe que, no interior das crases, estamos utilizando duas funções de maneira integrada. Primeiramente, a função `Sys.Date()` obtém a data corrente do sistema. Em seguida, a função `format()` organiza a apresentação dessa data de acordo com os seguintes especificadores de formatação:
+
+| ESPECIFICADOR | DESCRIÇÃO | EXEMPLO |
+|---|---|---|
+| `%d` | Dia do mês com dois dígitos. | 27 |
+| `%m` | Mês com dois dígitos. | 11 |
+| `%b` | Nome abreviado do mês. | nov |
+| `%B` | Nome completo do mês. | novembro |
+| `%Y` | Ano com quatro dígitos. | 2026 |
+| `%y` | Ano com dois dígitos. | 26 |
+
+Também podemos incorporar um texto descritivo ao campo `date`, conforme adotado nesta apostila:
+
+```yaml
+date: "**Última Atualização**: `r "\u0060"`r format(Sys.Date(), '%d/%m/%Y')`"
+```
+
+Dessa forma, sempre que o documento for renderizado, a data de atualização será obtida automaticamente a partir da data corrente do sistema, eliminando a necessidade de alterar manualmente essa informação no cabeçalho YAML.
+
+> **Lembrete:** a data será atualizada a cada renderização do documento, e não a cada acesso do usuário ao arquivo HTML.
+
+O campo `output` define o formato de saída e o *template* utilizado na renderização do documento. A expressão `rmdformats::robobook` indica que será utilizada a função `robobook`, disponibilizada pelo pacote `rmdformats`. O operador `::`, conforme estudado anteriormente em sala de aula, permite acessar uma função de determinado pacote sem a necessidade de carregá-lo previamente por meio da função `library()`.
+
+```yaml
+output:
+  rmdformats::robobook:
+    highlight: kate
+```
+
+A opção `highlight: kate` define o estilo de realce de sintaxe (*syntax highlighting*) aplicado aos códigos computacionais apresentados no documento. Esse recurso permite diferenciar visualmente funções, argumentos, operadores, comentários e outros elementos da linguagem de programação por meio de cores, facilitando a leitura e a interpretação dos códigos. Embora o estilo `kate` seja definido na configuração inicial do *template* `robobook`, é possível personalizar essa apresentação utilizando outros estilos, como `tango`, `pygments`, `espresso`, `zenburn`, `haddock` e `breezedark`. Para conhecer e comparar visualmente os diferentes estilos disponíveis, acesse a página [Compare Pandoc Highlight Styles](https://ycl6.github.io/Compare-pandoc-styles/). Caso deseje experimentar outro estilo, basta substituir o valor `kate` pelo nome do estilo escolhido e renderizar novamente o documento. É importante destacar que essa alteração modifica exclusivamente a apresentação visual dos códigos, não interferindo em sua execução ou nos resultados obtidos.
+
+É importante destacar que essas configurações são inseridas automaticamente no cabeçalho YAML ao selecionarmos o *template* `robobook` durante a criação do documento R Markdown no RStudio. Portanto, para as atividades desenvolvidas nesta apostila, não será necessário realizar alterações nesses campos, devendo ser mantidas as configurações padrão (*default*) disponibilizadas pelo modelo selecionado.
+
+
+
+
+### Linguagem markdown
+
+
+
+
+#### Títulos e subtítulos
+
+
+
+
+Os títulos são definidos pelo símbolo `#`. A quantidade de símbolos determina o nível hierárquico do título.
+
+```markdown
+# Título de primeiro nível
+## Título de segundo nível
+### Título de terceiro nível
+#### Título de quarto nível
+```
+
+Recomenda-se manter uma organização hierárquica coerente, evitando saltos desnecessários entre níveis.
+
+
+
+
+#### Formatação de textos
+
+
+
+
+| Formatação | Sintaxe | Resultado |
+|---|---|---|
+| Negrito | `**texto**` | **texto** |
+| Itálico | `*texto*` | *texto* |
+| Negrito e itálico | `***texto***` | ***texto*** |
+| Tachado | `~~texto~~` | ~~texto~~ |
+| Código em linha | `` `mean()` `` | `mean()` |
+| Bloco de citação | `> texto` | Texto apresentado em um bloco destacado. |
+
+
+
+
+#### Listas
+
+
+
+
+Uma lista não ordenada utiliza hífens:
+
+```markdown
+- Importação dos dados
+- Tratamento dos dados
+- Construção do gráfico
+```
+
+Uma lista ordenada utiliza números:
+
+```markdown
+1. Importar os dados
+2. Organizar as variáveis
+3. Construir a visualização
+```
+
+
+
+
+#### Links e imagens
+
+
+
+
+A linguagem Markdown permite inserir hiperlinks que direcionam o usuário para páginas da internet, documentos ou outros recursos. Os links são definidos pela estrutura `[texto](endereco)`, na qual o conteúdo entre colchetes corresponde ao texto que será apresentado ao usuário, enquanto o conteúdo entre parênteses corresponde ao endereço de destino.
+
+Por exemplo, para inserir um link que direciona o usuário ao site oficial do projeto R, utilizamos a seguinte sintaxe:
+
+```markdown
+[Site do R Project](https://www.r-project.org/)
+```
+
+Após a renderização do documento, o texto "Site do R Project" será apresentado como um hiperlink, permitindo que o usuário acesse o endereço eletrônico ao clicar sobre ele.
+
+A inserção de imagens utiliza uma estrutura semelhante à dos hiperlinks, diferenciando-se pela inclusão do caractere `!` (ponto de exclamação) antes dos colchetes. Dessa forma, a sintaxe utilizada é `![Descrição da imagem](caminho_da_imagem)`.
+
+O conteúdo entre colchetes corresponde ao texto alternativo da imagem, importante para a acessibilidade do documento, enquanto o conteúdo entre parênteses indica o caminho ou o endereço eletrônico no qual a imagem está armazenada.
+
+Por exemplo, para inserir uma imagem denominada `grafico.png`, armazenada em uma pasta denominada `imagens`, utilizamos a seguinte sintaxe:
+
+```markdown
+![Descrição da imagem](grafico.png)
+```
+
+Recomenda-se organizar as imagens utilizadas no documento em uma pasta específica dentro do diretório do projeto. O uso de **caminhos relativos** facilita a portabilidade e a reprodutibilidade do documento, pois evita a dependência de endereços específicos de um computador. Dessa forma, desde que a estrutura de pastas seja preservada, o documento poderá ser compartilhado e renderizado em diferentes ambientes computacionais.
+
+
+
+
+#### Equações matemáticas
+
+
+
+
+O R Markdown permite escrever expressões matemáticas utilizando a [sintaxe LaTeX](https://sites.ifi.unicamp.br/rabelo/files/2019/08/intlat.pdf), que disponibiliza comandos específicos para a representação de símbolos matemáticos, frações, somatórios, índices, expoentes e equações. Essas expressões podem ser inseridas de duas maneiras: em linha com o conteúdo textual ou em um bloco matemático independente.
+
+Para inserir uma expressão matemática na mesma linha do texto (*inline math*), utilizamos um símbolo de cifrão (`$`) no início e outro no final da expressão. Essa estrutura, representada por `$expressão$`, é particularmente útil quando desejamos incorporar símbolos, variáveis ou expressões matemáticas ao longo de um parágrafo, sem interromper o fluxo da leitura.
+
+```markdown
+A média é representada por $\bar{x}$.
+```
+
+O resultado será:
+
+A média é representada por $\bar{x}$.
+
+Quando desejamos apresentar uma expressão matemática em um bloco independente (*display math*), utilizamos dois símbolos de cifrão (`$$`) no início e outros dois no final da expressão. Essa estrutura, representada por `$$expressão$$`, permite apresentar a equação de maneira centralizada e separada do conteúdo textual. Sua utilização é especialmente indicada para expressões matemáticas mais extensas ou complexas, como aquelas que envolvem frações, somatórios e integrais, favorecendo sua legibilidade e interpretação.
+
+```markdown
+$$
+\bar{x} = \frac{1}{n}\sum_{i=1}^{n}x_i
+$$
+```
+
+O resultado será:
+
+$$
+\bar{x} = \frac{1}{n}\sum_{i=1}^{n}x_i
+$$
+
+
+
+
+# BLOCO DE CÓDIGO (CHUNK)
+
+
+
+
+Uma das principais características do R Markdown é a possibilidade de integrar o conteúdo textual aos procedimentos computacionais realizados em R. Essa integração ocorre por meio dos blocos de código, denominados *chunks*, nos quais podemos inserir comandos para importar e manipular dados, realizar análises estatísticas, desenvolver modelos e construir visualizações.
+
+Durante a renderização do documento, os comandos inseridos nos *chunks* são interpretados e executados pelo R, enquanto o pacote `knitr` organiza os códigos e seus respectivos resultados para incorporá-los ao documento final.
+
+Além de definir os comandos que serão executados, podemos configurar individualmente cada *chunk*, determinando se o código deverá ser executado, se deverá ser apresentado ao usuário e quais resultados deverão ser incorporados ao documento.
+
+## Inserção de um chunk
+
+No RStudio, podemos inserir um *chunk* utilizando o botão de inserção de blocos de código, localizado na barra superior do editor, conforme apresentado na figura abaixo. Outra possibilidade consiste em utilizar o atalho de teclado `Ctrl + Alt + I`, no Windows.
+
+```{r imagem_chunk, echo=FALSE, out.width="100%", fig.align="center", fig.cap="Inserção de um chunk no RStudio."}
+knitr::include_graphics("abrir_chunk.png")
+```
+
+Observe que o RStudio permite selecionar diferentes linguagens de programação para a criação dos blocos de código. Conforme mencionado anteriormente, embora o R Markdown permita integrar diferentes linguagens em um mesmo documento, nesta apostila utilizaremos exclusivamente a linguagem R.
+
+Ao selecionar a opção **R**, será inserida uma estrutura semelhante à apresentada abaixo:
+
+````markdown
+`r "\u0060"` ``{r}
+ 
+`r "\u0060"` ``
+````
+
+A estrutura de um *chunk* é delimitada por três crases em sua abertura e três crases em seu encerramento. Na abertura do bloco, utilizamos também um par de chaves, no interior do qual especificamos a linguagem de programação que será utilizada e, quando necessário, as opções de configuração do bloco.
+
+Os comandos computacionais deverão ser inseridos entre a abertura e o encerramento do *chunk*, conforme demonstrado a seguir:
+
+````markdown
+`r "\u0060"` ``{r}
+dados <- c(10, 15, 20, 25, 30)
+mean(dados)
+`r "\u0060"` ``
+````
+
+Ao renderizar o documento, os comandos serão executados e, considerando as configurações padrão, tanto o código quanto seu respectivo resultado serão apresentados.
+
+```{r media_exemplo, echo=TRUE, eval=TRUE}
+dados <- c(10, 15, 20, 25, 30)
+mean(dados)
+```
+
+Observe a diferença entre a estrutura do *chunk*, apresentada inicialmente, e o resultado obtido após a renderização. As crases e as chaves utilizadas para delimitar o bloco não são apresentadas ao usuário no documento final.
+
+## Identificação dos chunks
+
+Além de especificar a linguagem de programação, podemos atribuir um nome a cada bloco de código. Esse nome, denominado *chunk label*, permite identificar individualmente os blocos existentes no documento.
+
+A identificação é inserida após a especificação da linguagem de programação, conforme apresentado abaixo:
+
+````markdown
+`r "\u0060"` ``{r calcular_media}
+valores <- c(5, 10, 15, 20, 25)
+media <- mean(valores)
+media
+`r "\u0060"` ``
+````
+
+Nesse exemplo, `calcular_media` corresponde ao nome atribuído ao *chunk*.
+
+A identificação dos blocos não modifica a execução dos comandos, mas contribui para a organização do documento, a identificação de erros durante a renderização e o gerenciamento dos arquivos gerados pelo `knitr`.
+
+Recomenda-se utilizar nomes descritivos, relacionados à finalidade de cada bloco, evitando espaços, acentos e caracteres especiais.
+
+> **Atenção:** os nomes atribuídos aos *chunks* devem ser únicos ao longo do documento. A utilização de nomes repetidos pode gerar erros durante o processo de renderização.
+
+## Configuração dos chunks
+
+Uma das vantagens da utilização de *chunks* consiste na possibilidade de controlar a execução dos comandos computacionais e a apresentação de seus respectivos resultados no documento final.
+
+Essa configuração pode ser realizada diretamente no cabeçalho do bloco, por meio de argumentos, ou utilizando a interface gráfica do RStudio.
+
+Ao clicar no ícone de engrenagem, localizado na parte superior direita de um *chunk*, podemos acessar suas opções de configuração, conforme apresentado na figura abaixo.
+
+```{r imagem_opcoes, echo=FALSE, out.width="100%", fig.align="center", fig.cap="Opções de configuração de um chunk."}
+knitr::include_graphics("chunk_configuracoes_01.png")
+```
+
+Entre as configurações disponíveis, podemos definir o nome do bloco, controlar a apresentação dos códigos e resultados, determinar a exibição de mensagens e avisos e especificar as dimensões das figuras produzidas.
+
+Ao acessar as opções de apresentação (*Output*), serão disponibilizadas diferentes alternativas para controlar o comportamento do bloco durante a renderização.
+
+```{r imagem_output, echo=FALSE, out.width="100%", fig.align="center", fig.cap="Alternativas de execução e apresentação dos chunks."}
+knitr::include_graphics("chunk_configuracoes_02.png")
+```
+
+| OPÇÃO DA INTERFACE | COMPORTAMENTO |
+|---|---|
+| Use document default | Utiliza as configurações padrão do documento. |
+| Show output only | Executa os comandos e apresenta apenas os resultados. |
+| Show code and output | Executa os comandos e apresenta os códigos e seus resultados. |
+| Show nothing (run code) | Executa os comandos, mas não apresenta os códigos nem seus resultados. |
+| Show nothing (don't run code) | Não executa os comandos e não apresenta o bloco no documento final. |
+
+Ao selecionar essas opções por meio da interface gráfica, o RStudio modifica os argumentos presentes no cabeçalho do *chunk*.
+
+Entretanto, também podemos inserir e modificar esses argumentos manualmente, conforme aprenderemos nos próximos tópicos.
+
+## Principais argumentos de configuração
+
+Os argumentos de configuração são inseridos no cabeçalho do *chunk*, após a identificação da linguagem de programação e do nome atribuído ao bloco, sendo separados por vírgulas.
+
+A estrutura geral é apresentada abaixo:
+
+````markdown
+`r "\u0060"` ``{r nome_chunk, argumento1=valor1, argumento2=valor2}
+# Comandos em R
+`r "\u0060"` ``
+````
+
+A tabela abaixo apresenta os principais argumentos utilizados para controlar a execução dos comandos e a apresentação dos resultados.
+
+| ARGUMENTO | FINALIDADE |
+|---|---|
+| `echo` | Controla a apresentação dos códigos computacionais. |
+| `eval` | Controla a execução dos comandos computacionais. |
+| `include` | Controla a inclusão do código e de suas saídas no documento final. |
+| `warning` | Controla a apresentação dos avisos gerados durante a execução. |
+| `message` | Controla a apresentação das mensagens geradas durante a execução. |
+| `results` | Controla a apresentação dos resultados textuais. |
+
+Para compreender o funcionamento desses argumentos, utilizaremos um mesmo exemplo computacional, modificando apenas as configurações dos blocos. Dessa maneira, será possível identificar individualmente os efeitos de cada argumento sobre o documento renderizado.
+
+### Argumento echo
+
+O argumento `echo` controla exclusivamente a apresentação dos códigos computacionais no documento final.
+
+Ao especificarmos `echo=TRUE`, os comandos serão apresentados ao usuário. Considerando que sua execução esteja habilitada, seus respectivos resultados também poderão ser apresentados.
+
+A configuração do *chunk* será:
+
+````markdown
+`r "\u0060"` ``{r echo_verdadeiro, echo=TRUE}
+valores <- c(10, 20, 30)
+mean(valores)
+`r "\u0060"` ``
+````
+
+O resultado após a renderização será:
+
+```{r echo_verdadeiro, echo=TRUE, eval=TRUE}
+valores <- c(10, 20, 30)
+mean(valores)
+```
+
+Por outro lado, ao especificarmos `echo=FALSE`, os comandos computacionais não serão apresentados ao usuário, embora continuem sendo executados, desde que a execução esteja habilitada.
+
+A configuração do *chunk* será:
+
+````markdown
+`r "\u0060"` ``{r echo_falso, echo=FALSE}
+valores <- c(10, 20, 30)
+mean(valores)
+`r "\u0060"` ``
+````
+
+O resultado após a renderização será:
+
+```{r echo_falso, echo=FALSE, eval=TRUE}
+valores <- c(10, 20, 30)
+mean(valores)
+```
+
+Observe que, nesse segundo exemplo, apenas o resultado da operação foi apresentado.
+
+Essa configuração é particularmente interessante na elaboração de relatórios destinados a clientes que possuem interesse nos resultados das análises, mas não necessariamente nos procedimentos computacionais utilizados para obtê-los.
+
+### Argumento eval
+
+O argumento `eval` determina se os comandos computacionais inseridos no *chunk* deverão ser executados durante a renderização.
+
+Ao especificarmos `eval=TRUE`, habilitamos a execução dos comandos. Por outro lado, ao especificarmos `eval=FALSE`, os comandos não serão executados.
+
+A configuração do *chunk* será:
+
+````markdown
+`r "\u0060"` ``{r eval_falso, echo=TRUE, eval=FALSE}
+valores <- c(10, 20, 30)
+mean(valores)
+`r "\u0060"` ``
+````
+
+O resultado após a renderização será:
+
+```{r eval_falso, echo=TRUE, eval=FALSE}
+valores <- c(10, 20, 30)
+mean(valores)
+```
+
+Observe que os comandos foram apresentados no documento, mas nenhum resultado foi produzido.
+
+Essa configuração é especialmente útil na elaboração de materiais didáticos, quando desejamos apresentar comandos que deverão ser executados posteriormente pelo estudante.
+
+Um exemplo consiste na apresentação dos comandos destinados à instalação de pacotes:
+
+```{r instalar_pacote_exemplo, echo=TRUE, eval=FALSE}
+install.packages("ggplot2")
+```
+
+Nesse caso, desejamos apresentar o comando de instalação, mas não queremos que o pacote seja reinstalado a cada renderização do documento.
+
+### Argumento include
+
+O argumento `include` determina se o código e suas respectivas saídas serão incorporados ao documento final.
+
+Ao especificarmos `include=FALSE`, os comandos poderão ser executados normalmente, desde que `eval=TRUE`, mas nem os códigos nem seus resultados serão apresentados ao usuário.
+
+A configuração do *chunk* será:
+
+````markdown
+`r "\u0060"` ``{r include_falso, include=FALSE}
+valores <- c(10, 20, 30)
+media_oculta <- mean(valores)
+`r "\u0060"` ``
+````
+
+```{r include_falso, include=FALSE, eval=TRUE}
+valores <- c(10, 20, 30)
+media_oculta <- mean(valores)
+```
+
+Embora nenhum código ou resultado tenha sido apresentado após a renderização do bloco anterior, os comandos foram executados e o objeto `media_oculta` foi criado.
+
+Podemos verificar sua existência utilizando um novo *chunk*:
+
+```{r verificar_media_oculta, echo=TRUE}
+media_oculta
+```
+
+Essa configuração é particularmente útil para executar procedimentos preparatórios, como o carregamento de pacotes, a importação de bases de dados e a manipulação de informações que não precisam ser apresentadas ao usuário final.
+
+> **Atenção:** ocultar um código não significa impedir sua execução. Os argumentos `echo` e `include` controlam a apresentação do conteúdo, enquanto o argumento `eval` controla sua execução.
+
+### Argumento warning
+
+O argumento `warning` controla a apresentação dos avisos gerados durante a execução dos comandos computacionais.
+
+Para exemplificar seu funcionamento, utilizaremos a função `sqrt()` para calcular a raiz quadrada de um número negativo.
+
+```{r warning_verdadeiro, echo=TRUE, warning=TRUE}
+sqrt(-1)
+```
+
+Observe que, além do resultado `NaN`, o R apresenta um aviso informando que não foi possível obter um resultado numérico real para essa operação.
+
+Ao especificarmos `warning=FALSE`, podemos ocultar a apresentação desse aviso no documento final.
+
+A configuração do *chunk* será:
+
+````markdown
+`r "\u0060"` ``{r warning_falso, warning=FALSE}
+sqrt(-1)
+`r "\u0060"` ``
+````
+
+O resultado após a renderização será:
+
+```{r warning_falso, echo=TRUE, warning=FALSE}
+sqrt(-1)
+```
+
+Observe que o resultado permanece inalterado. A configuração modifica apenas a apresentação do aviso.
+
+> **Atenção:** ocultar um aviso não significa corrigir o problema que o originou. Durante o desenvolvimento dos procedimentos computacionais, é fundamental analisar os avisos gerados pelo R antes de decidir ocultá-los no documento final.
+
+### Argumento message
+
+O argumento `message` controla a apresentação das mensagens geradas durante a execução dos comandos computacionais.
+
+Essas mensagens podem apresentar informações sobre o funcionamento de determinadas funções, o carregamento de pacotes ou outras operações realizadas pelo R.
+
+Para exemplificar seu funcionamento, utilizaremos a função `message()`, pertencente ao pacote `base`, que permite gerar mensagens informativas.
+
+```{r message_verdadeiro, echo=TRUE, message=TRUE}
+message("Processamento concluído.")
+```
+
+Ao especificarmos `message=FALSE`, a mensagem não será apresentada no documento final.
+
+A configuração do *chunk* será:
+
+````markdown
+`r "\u0060"` ``{r message_falso, message=FALSE}
+message("Processamento concluído.")
+`r "\u0060"` ``
+````
+
+O resultado após a renderização será:
+
+```{r message_falso, echo=TRUE, message=FALSE}
+message("Processamento concluído.")
+```
+
+Essa configuração é frequentemente utilizada nos blocos destinados ao carregamento de pacotes, evitando a apresentação de mensagens que não são necessárias à compreensão do relatório.
+
+### Argumento results
+
+O argumento `results` controla a apresentação dos resultados textuais produzidos durante a execução dos comandos computacionais.
+
+Ao especificarmos `results="hide"`, os comandos serão executados, mas seus resultados textuais não serão apresentados.
+
+A configuração do *chunk* será:
+
+````markdown
+`r "\u0060"` ``{r results_ocultos, results="hide"}
+valores <- c(10, 20, 30)
+mean(valores)
+`r "\u0060"` ``
+````
+
+O resultado após a renderização será:
+
+```{r results_ocultos, echo=TRUE, results="hide"}
+valores <- c(10, 20, 30)
+mean(valores)
+```
+
+Diferentemente do argumento `include=FALSE`, a configuração `results="hide"` não oculta necessariamente o código, os gráficos, os avisos ou as mensagens. Seu funcionamento está direcionado aos resultados textuais produzidos pelo bloco.
+
+## Combinação dos argumentos de configuração
+
+Os argumentos apresentados anteriormente podem ser utilizados de maneira combinada, permitindo definir diferentes comportamentos para os blocos de código.
+
+A tabela abaixo sintetiza algumas das principais combinações.
+
+| OBJETIVO | CONFIGURAÇÃO |
+|---|---|
+| Executar e apresentar o código e seus resultados. | `echo=TRUE, eval=TRUE` |
+| Executar o código e apresentar apenas seus resultados. | `echo=FALSE, eval=TRUE` |
+| Apresentar o código sem executá-lo. | `echo=TRUE, eval=FALSE` |
+| Executar o código sem apresentar o código ou seus resultados. | `include=FALSE, eval=TRUE` |
+| Não executar nem apresentar o código. | `include=FALSE, eval=FALSE` |
+| Ocultar avisos e mensagens. | `warning=FALSE, message=FALSE` |
+| Executar o código e ocultar seus resultados textuais. | `results="hide"` |
+
+A escolha das configurações dependerá dos objetivos do documento e das informações que deverão ser disponibilizadas ao usuário final.
+
+Em materiais didáticos, como esta apostila, frequentemente desejamos apresentar os códigos e seus respectivos resultados. Em relatórios destinados a clientes, por outro lado, pode ser mais interessante apresentar exclusivamente os resultados das análises, como tabelas e visualizações de dados.
+
+## Configuração global dos chunks
+
+Em documentos que possuem uma grande quantidade de blocos de código, configurar individualmente todos os *chunks* pode tornar o processo de elaboração e manutenção do documento mais trabalhoso.
+
+Uma alternativa consiste em estabelecer configurações globais, que serão utilizadas como padrão pelos blocos seguintes.
+
+Para isso, utilizamos o objeto `opts_chunk`, disponibilizado pelo pacote `knitr`, e seu método `set()`. Recomenda-se inserir essa configuração em um *chunk* localizado no início do documento, geralmente identificado pelo nome `setup`.
+
+A estrutura desse bloco é apresentada abaixo:
+
+````markdown
+`r "\u0060"` ``{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  eval = TRUE,
+  warning = FALSE,
+  message = FALSE,
+  fig.align = "center",
+  fig.width = 8,
+  fig.height = 5
+)
+`r "\u0060"` ``
+````
+
+Observe que o próprio bloco de configuração apresenta o argumento `include=FALSE`. Dessa maneira, quando inserido como um *chunk* executável no início do documento, seus comandos serão executados, mas não serão apresentados ao usuário final.
+
+As configurações estabelecidas nesse exemplo são:
+
+| ARGUMENTO | CONFIGURAÇÃO | COMPORTAMENTO |
+|---|---|---|
+| `echo` | `TRUE` | Apresenta os códigos computacionais. |
+| `eval` | `TRUE` | Executa os comandos computacionais. |
+| `warning` | `FALSE` | Oculta os avisos. |
+| `message` | `FALSE` | Oculta as mensagens. |
+| `fig.align` | `"center"` | Centraliza as figuras no documento. |
+| `fig.width` | `8` | Define a largura da área gráfica em polegadas. |
+| `fig.height` | `5` | Define a altura da área gráfica em polegadas. |
+
+Essas configurações serão utilizadas como padrão pelos *chunks* executados posteriormente.
+
+> **Lembrete:** as configurações globais não impedem que determinados blocos apresentem comportamentos diferentes. Podemos modificar individualmente qualquer uma dessas opções no cabeçalho de um *chunk*.
+
+## Configuração das visualizações
+
+Além dos argumentos destinados à execução e à apresentação dos códigos computacionais, o `knitr` disponibiliza argumentos específicos para controlar as características das figuras produzidas durante a renderização.
+
+Essas configurações serão particularmente importantes ao longo desta apostila, uma vez que nosso objetivo consiste na construção e na apresentação de visualizações de dados.
+
+### Dimensões e alinhamento das figuras
+
+Os principais argumentos relacionados às dimensões e ao alinhamento das figuras são apresentados na tabela abaixo.
+
+| ARGUMENTO | FINALIDADE |
+|---|---|
+| `fig.width` | Define a largura da área gráfica gerada pelo R, em polegadas. |
+| `fig.height` | Define a altura da área gráfica gerada pelo R, em polegadas. |
+| `out.width` | Define a largura de apresentação da figura no documento final. |
+| `out.height` | Define a altura de apresentação da figura no documento final. |
+| `fig.align` | Define o alinhamento da figura no documento. |
+| `fig.cap` | Define a legenda descritiva da figura. |
+| `dpi` | Define a resolução, em pontos por polegada, das figuras geradas em formatos raster. |
+
+É importante distinguir os argumentos `fig.width` e `fig.height` dos argumentos `out.width` e `out.height`.
+
+Enquanto os dois primeiros controlam as dimensões da área gráfica utilizada pelo R durante a construção da visualização, os dois últimos controlam as dimensões com que a figura será apresentada no documento final.
+
+Para exemplificar essas configurações, utilizaremos a base de dados `mtcars`, disponibilizada juntamente com a instalação da linguagem R, e o pacote `ggplot2`, estudado anteriormente em sala de aula.
+
+Inicialmente, construiremos um gráfico de dispersão utilizando uma área gráfica de oito polegadas de largura e quatro polegadas de altura.
+
+A configuração do *chunk* será:
+
+````markdown
+`r "\u0060"` ``{r grafico_horizontal, fig.width=8, fig.height=4, out.width="100%", fig.align="center"}
+library(ggplot2)
+
+ggplot(mtcars, aes(x = wt, y = mpg)) +
+  geom_point() +
+  labs(
+    x = "Peso do veículo (1.000 libras)",
+    y = "Eficiência (milhas por galão)"
+  ) +
+  theme_minimal()
+`r "\u0060"` ``
+````
+
+O resultado após a renderização será:
+
+```{r grafico_horizontal, echo=FALSE, fig.width=8, fig.height=4, out.width="100%", fig.align="center", message=FALSE}
+library(ggplot2)
+
+ggplot(mtcars, aes(x = wt, y = mpg)) +
+  geom_point() +
+  labs(
+    x = "Peso do veículo (1.000 libras)",
+    y = "Eficiência (milhas por galão)"
+  ) +
+  theme_minimal()
+```
+
+Observe que a combinação `fig.width=8` e `fig.height=4` estabelece uma proporção de dois para um entre a largura e a altura da área gráfica.
+
+Agora, mantendo exatamente os mesmos comandos utilizados para a construção do gráfico, modificaremos apenas as dimensões da área gráfica.
+
+````markdown
+`r "\u0060"` ``{r grafico_quadrado, fig.width=5, fig.height=5, out.width="100%", fig.align="center"}
+ggplot(mtcars, aes(x = wt, y = mpg)) +
+  geom_point() +
+  labs(
+    x = "Peso do veículo (1.000 libras)",
+    y = "Eficiência (milhas por galão)"
+  ) +
+  theme_minimal()
+`r "\u0060"` ``
+````
+
+O resultado após a renderização será:
+
+```{r grafico_quadrado, echo=FALSE, fig.width=5, fig.height=5, out.width="100%", fig.align="center"}
+ggplot(mtcars, aes(x = wt, y = mpg)) +
+  geom_point() +
+  labs(
+    x = "Peso do veículo (1.000 libras)",
+    y = "Eficiência (milhas por galão)"
+  ) +
+  theme_minimal()
+```
+
+Compare as duas visualizações apresentadas anteriormente. Observe que os dados e os comandos utilizados para a construção dos gráficos permaneceram inalterados. A diferença está exclusivamente nas dimensões da área gráfica.
+
+### Largura de apresentação das figuras
+
+O argumento `out.width` permite controlar a largura com que a figura será apresentada no documento HTML.
+
+Por exemplo, podemos manter as dimensões originais da área gráfica e solicitar que a visualização ocupe apenas 50% da largura disponível na página.
+
+A configuração do *chunk* será:
+
+````markdown
+`r "\u0060"` ``{r grafico_reduzido, fig.width=8, fig.height=4, out.width="50%", fig.align="center"}
+ggplot(mtcars, aes(x = wt, y = mpg)) +
+  geom_point() +
+  labs(
+    x = "Peso do veículo (1.000 libras)",
+    y = "Eficiência (milhas por galão)"
+  ) +
+  theme_minimal()
+`r "\u0060"` ``
+````
+
+O resultado após a renderização será:
+
+```{r grafico_reduzido, echo=FALSE, fig.width=8, fig.height=4, out.width="50%", fig.align="center"}
+ggplot(mtcars, aes(x = wt, y = mpg)) +
+  geom_point() +
+  labs(
+    x = "Peso do veículo (1.000 libras)",
+    y = "Eficiência (milhas por galão)"
+  ) +
+  theme_minimal()
+```
+
+Observe que a proporção original da figura foi preservada, mas sua largura de apresentação no documento foi reduzida.
+
+Ao longo desta apostila, utilizaremos essas configurações para adequar as dimensões das visualizações à estrutura do documento HTML.
+
+## Renderização do documento HTML
+
+Após configurar o cabeçalho YAML, organizar o conteúdo textual utilizando a linguagem Markdown e inserir os blocos de código, podemos realizar a renderização do documento.
+
+No RStudio, esse procedimento pode ser realizado por meio do botão **Knit**, localizado na barra superior do editor.
+
+Durante a renderização, os comandos computacionais serão executados de acordo com as configurações estabelecidas nos *chunks*, e seus respectivos resultados serão incorporados ao conteúdo textual. Posteriormente, o documento será convertido para o formato de saída especificado no cabeçalho YAML.
+
+Outra possibilidade consiste em realizar a renderização diretamente pelo Console do RStudio, utilizando a função `render()`, disponibilizada pelo pacote `rmarkdown`.
+
+```{r renderizar_documento, echo=TRUE, eval=FALSE}
+rmarkdown::render("index.Rmd")
+```
+
+Nesse exemplo, `index.Rmd` corresponde ao nome do arquivo que desejamos renderizar.
+
+> **Atenção:** ao utilizar o botão **Knit**, o processo de renderização normalmente ocorre em uma nova sessão da linguagem R. Dessa forma, todos os objetos, pacotes e bases de dados necessários à execução dos comandos devem ser criados, carregados ou importados no próprio documento, evitando a dependência de objetos previamente existentes no ambiente de trabalho.
+
+## Estrutura inicial de um documento R Markdown
+
+Após compreendermos os fundamentos da linguagem Markdown, as configurações do cabeçalho YAML e o funcionamento dos blocos de código, podemos integrar esses elementos para estabelecer a estrutura inicial de um documento R Markdown.
+
+O exemplo abaixo reúne os principais elementos estudados ao longo desta seção.
+
+````markdown
+---
+title: "Título do Documento"
+subtitle: "Subtítulo do Documento"
+author: "Nome do autor"
+date: "`r "\u0060"`r format(Sys.Date(), '%d/%m/%Y')`"
+lang: pt-BR
+output:
+  rmdformats::robobook:
+    highlight: kate
+    number_sections: true
+---
+
+`r "\u0060"` ``{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  eval = TRUE,
+  warning = FALSE,
+  message = FALSE,
+  fig.align = "center",
+  fig.width = 8,
+  fig.height = 5
+)
+`r "\u0060"` ``
+
+r visualizações de dados.
+
+# Carregamento dos pacotes
+
+`r "\u0060"` ``{r carregar_pacotes, include=FALSE}
+library(ggplot2)
+`r "\u0060"` ``
+
+# Primeira visualização
+# Introdução
+
+Neste documento, utilizaremos a linguagem R para
+construir e apresenta
+`r "\u0060"` ``{r primeira_visualizacao}
+ggplot(mtcars, aes(x = wt, y = mpg)) +
+  geom_point() +
+  labs(
+    x = "Peso do veículo (1.000 libras)",
+    y = "Eficiência (milhas por galão)"
+  ) +
+  theme_minimal()
+`r "\u0060"` ``
+````
+
+Essa estrutura constitui o ponto de partida para a elaboração de relatórios dinâmicos utilizando o R Markdown.
+
+Nos próximos capítulos, utilizaremos os conhecimentos adquiridos nesta seção para desenvolver visualizações de dados, integrando os procedimentos computacionais realizados em R aos princípios de design e à comunicação visual dos resultados.
+
+
+# DEPLOY
+
+Até o momento, aprendemos a elaborar documentos dinâmicos utilizando o R Markdown, configurar seus elementos textuais e computacionais e realizar sua renderização. Entretanto, após a geração de um relatório ou de uma apresentação em formato HTML, podemos desejar disponibilizar esse material na internet, permitindo que outras pessoas tenham acesso ao seu conteúdo por meio de um endereço eletrônico.
+
+O processo de disponibilização de um documento, aplicação ou página em um ambiente no qual poderá ser acessado por seus usuários é denominado *deploy*. No contexto desta apostila, realizaremos o *deploy* de relatórios e apresentações desenvolvidos utilizando o R Markdown.
+
+Uma das principais vantagens da publicação de documentos em formato HTML consiste na possibilidade de compartilhamento do conteúdo por meio de um endereço eletrônico, sem que os usuários precisem possuir o R, o RStudio ou os pacotes utilizados em sua elaboração.
+
+Além disso, podemos atualizar os documentos publicados, mantendo o mesmo endereço eletrônico. Dessa forma, os usuários poderão acessar a versão mais recente do material, sem a necessidade de receber um novo arquivo a cada atualização.
+
+Para realizar a publicação dos documentos desenvolvidos ao longo desta disciplina, apresentaremos como alternativa o RPubs. Em todos os procedimentos apresentados a seguir, realizaremos a renderização dos documentos em nosso ambiente computacional, disponibilizando posteriormente os arquivos HTML e, quando necessário, seus respectivos arquivos auxiliares.
+
+
+## Publicação utilizando o RPubs
+
+O [RPubs](https://rpubs.com/) é uma plataforma que permite a publicação de documentos HTML desenvolvidos utilizando o R Markdown. Uma das principais características dessa plataforma consiste em sua integração com o RStudio, possibilitando a publicação dos documentos diretamente pelo ambiente utilizado em sua elaboração.
+
+Para realizar a publicação de um relatório ou de uma apresentação, inicialmente, será necessário criar uma conta na plataforma.
+
+### Criação de uma conta no RPubs
+
+Para criar uma conta, realize os seguintes procedimentos:
+
+1. Acesse o endereço [https://rpubs.com/](https://rpubs.com/);
+2. Clique na opção **Register**;
+3. Preencha as informações solicitadas;
+4. Conclua o processo de cadastro;
+5. Realize o acesso à plataforma utilizando sua conta.
+
+### Publicação do documento
+
+Após a criação da conta, retorne ao RStudio e abra o arquivo `.Rmd` correspondente ao relatório ou à apresentação que deseja publicar.
+
+Realize os seguintes procedimentos:
+
+1. Clique no botão **Knit** para realizar a renderização do documento;
+2. Aguarde a geração e a apresentação do documento HTML;
+3. Na janela de visualização do documento, clique no botão **Publish**;
+4. Selecione o RPubs como plataforma de publicação;
+5. Confirme a publicação do documento;
+6. Caso solicitado, realize a autenticação utilizando sua conta;
+7. Preencha as informações referentes ao documento, como título e descrição;
+8. Finalize a publicação.
+
+```{r imagem_rpubs, echo=FALSE, out.width="100%", fig.align="center", fig.cap="Localização do botão Publish na janela de visualização do documento HTML."}
+knitr::include_graphics("rpubs.png")
+```
+
+Após a conclusão desse procedimento, o documento estará disponível em um endereço eletrônico, que poderá ser compartilhado com outras pessoas.
+
+O procedimento apresentado também poderá ser utilizado para a publicação de apresentações desenvolvidas utilizando o R Markdown, desde que sejam geradas em formato HTML compatível com a plataforma.
+
+### Atualização do documento publicado
+
+Uma das vantagens da publicação utilizando o RPubs consiste na possibilidade de atualizar um documento anteriormente publicado, mantendo seu endereço eletrônico.
+
+Para realizar uma atualização, será necessário:
+
+1. Realizar as alterações desejadas no arquivo `.Rmd`;
+2. Renderizar novamente o documento;
+3. Clicar no botão **Publish**;
+4. Selecionar a atualização da publicação existente, quando essa opção estiver disponível;
+5. Confirmar a publicação da nova versão.
+
+Dessa forma, as pessoas que possuírem o endereço eletrônico do documento poderão acessar sua versão atualizada.
+
+>**Atenção:** os documentos publicados no RPubs são disponibilizados publicamente. Portanto, não devemos utilizar essa plataforma para publicar documentos que contenham informações confidenciais, dados pessoais ou informações de acesso restrito. Além disso, os documentos devem ser autocontidos, isto é, não devem depender de arquivos locais que não estejam incorporados ao HTML para sua apresentação.
+
+
+# EXERCÍCIO
+
+Esta atividade tem como objetivo consolidar os conhecimentos adquiridos ao longo deste capítulo, envolvendo a criação, a configuração, a renderização e a publicação de documentos dinâmicos utilizando o R Markdown.
+
+## Criação e configuração do documento
+
+No RStudio, crie um novo documento R Markdown utilizando um dos templates disponibilizados pelo pacote `rmdformats`. A escolha do template ficará a critério do estudante, permitindo explorar diferentes alternativas de apresentação e organização do conteúdo.
+
+Após a criação do documento, configure os seguintes elementos do cabeçalho YAML, preservando as configurações de saída específicas do template selecionado.
+
+| Argumento | Configuração |
+|---|---|
+| `title` | PRIMEIRO RELATÓRIO DINÂMICO |
+| `subtitle` | CDA010 - T01 |
+| `author` | Nome completo do estudante |
+| `date` | Data dinâmica no formato dia/mês/ano |
+| `lang` | Português do Brasil (`pt-BR`) |
+
+Utilize a estrutura apresentada abaixo como referência para a configuração desses elementos.
+
+```yaml
+title: "PRIMEIRO RELATÓRIO DINÂMICO"
+subtitle: "CDA010 - T01"
+author: "Nome completo do estudante"
+date: "`r "\u0060"`r format(Sys.Date(), '%d/%m/%Y')`"
+lang: pt-BR
+```
+
+Substitua o conteúdo do argumento `author` pelo seu nome completo. Observe que a data deverá ser definida dinamicamente, de modo que seja atualizada a cada renderização do documento.
+
+## Inserção do conteúdo
+
+Após configurar o cabeçalho YAML, remova o conteúdo demonstrativo inserido automaticamente pelo template e substitua-o pelo conteúdo apresentado a seguir.
+
+````markdown
+# Introdução
+
+Neste documento, utilizaremos a linguagem R para
+construir e apresentar visualizações de dados.
+
+# Carregamento dos pacotes
+
+`r "\u0060\u0060\u0060"`{r carregar_pacotes, include=FALSE}
+library(ggplot2)
+`r "\u0060\u0060\u0060"`
+
+# Primeira visualização
+
+`r "\u0060\u0060\u0060"`{r primeira_visualizacao}
+ggplot(mtcars, aes(x = wt, y = mpg)) +
+  geom_point() +
+  labs(
+    x = "Peso do veículo (1.000 libras)",
+    y = "Eficiência (milhas por galão)"
+  ) +
+  theme_minimal()
+`r "\u0060\u0060\u0060"`
+````
+
+Observe as configurações utilizadas nos dois blocos de código, identificando as diferenças entre a apresentação do bloco destinado ao carregamento do pacote `ggplot2` e a apresentação do bloco destinado à construção da visualização.
+
+## Renderização e publicação
+
+Após concluir a configuração e a inserção do conteúdo, realize os seguintes procedimentos:
+
+1. Salve o arquivo R Markdown;
+2. Renderize o documento utilizando o botão **Knit** do RStudio;
+3. Verifique se os elementos definidos no cabeçalho YAML foram apresentados corretamente;
+4. Verifique se os códigos e a visualização foram apresentados conforme as configurações estabelecidas nos chunks;
+5. Publique o documento utilizando a plataforma [RPubs](https://rpubs.com/), conforme os procedimentos apresentados anteriormente;
+6. Acesse o endereço eletrônico gerado pela plataforma e verifique se o documento está disponível publicamente;
+7. Copie o endereço eletrônico do documento publicado.
+
+## Entrega da atividade
+
+Para concluir a atividade, o estudante deverá encaminhar o endereço eletrônico do documento publicado no RPubs por e-mail, respeitando as seguintes orientações:
+
+| Informação | Orientação |
+|---|---|
+| Destinatário | victor.dmv@unifei.edu.br |
+| Assunto do e-mail | Primeira Atividade - Nota 02 |
+| Prazo de entrega | 04/12/2026 |
+| Material a ser entregue | Link do documento publicado no RPubs |
+
+> **Atenção:** antes de encaminhar o e-mail, certifique-se de que o endereço eletrônico enviado corresponde ao documento publicado e de que seu conteúdo pode ser acessado por outros usuários. Não será necessário encaminhar os arquivos `.Rmd` ou `.html` como anexos.
+
+## Atividade complementar
+
+Além dos templates disponibilizados pelo pacote `rmdformats`, existem outros pacotes que oferecem alternativas para a elaboração de relatórios dinâmicos utilizando o R Markdown.
+
+Como atividade complementar, realize a instalação do pacote `prettydoc`, executando o seguinte comando no Console do RStudio:
+
+```r
+install.packages("prettydoc")
+```
+
+Após a instalação, acesse a [página oficial do pacote prettydoc](https://prettydoc.statr.me/index.html) e explore os diferentes temas e recursos de apresentação disponibilizados pelo pacote.
+
+Em seguida, crie um novo documento R Markdown utilizando o template disponibilizado pelo `prettydoc`, reproduza o conteúdo elaborado na atividade anterior e experimente diferentes temas.
+
+Compare os documentos renderizados, observando as diferenças em relação à tipografia, às cores, à organização dos títulos, à apresentação dos códigos computacionais e à disposição dos elementos gráficos.
+
+O objetivo desta atividade complementar é ampliar o conhecimento sobre as alternativas de apresentação de documentos dinâmicos, compreendendo que um mesmo conteúdo textual e computacional pode ser apresentado de diferentes maneiras, dependendo das configurações e dos recursos de formatação utilizados.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
